@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agritura Control Center</title>
+    <link rel="stylesheet" href="/public/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div>
+          <p class="kicker">Shopify Embedded App</p>
+          <h1>Agritura Control Center</h1>
+          <p class="sub">Manage banners, offers, and widgets directly from Shopify Admin.</p>
+        </div>
+        <div class="badge" id="shop-badge">Loading shop...</div>
+      </header>
+
+      <section class="toolbar">
+        <button class="tab active" data-section="banners">Banners</button>
+        <button class="tab" data-section="offers">Offers</button>
+        <button class="tab" data-section="widgets">Widgets</button>
+        <div class="toolbar-actions">
+          <button id="reload-btn">Reload</button>
+          <button id="save-all-btn">Save All</button>
+        </div>
+      </section>
+
+      <section id="status" class="status"></section>
+      <section id="section-title" class="section-title"></section>
+
+      <section id="list" class="list"></section>
+
+      <section class="add-panel">
+        <h2>Add New Item</h2>
+        <form id="add-form"></form>
+      </section>
+    </main>
+
+    <template id="field-template">
+      <label class="field">
+        <span></span>
+        <input />
+      </label>
+    </template>
+
+    <script src="/public/app.js"></script>
+  </body>
+</html>

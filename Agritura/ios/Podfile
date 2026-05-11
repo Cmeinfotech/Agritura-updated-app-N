@@ -1,0 +1,69 @@
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+# RN 0.77's prebuilt Hermes iOS artifact does not ship a dSYM, which causes
+# App Store Connect uploads to fail symbol validation for hermes.framework.
+ENV['RCT_BUILD_HERMES_FROM_SOURCE'] ||= 'true'
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+target 'Agritura' do
+  config = use_native_modules!
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  post_install do |installer|
+    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'hermes-engine'
+
+      target.build_configurations.each do |build_configuration|
+        build_configuration.build_settings['DEBUG_INFORMATION_FORMAT'] = 'dwarf-with-dsym'
+      end
+    end
+
+    hermes_root = File.join(installer.sandbox.root.to_s, 'hermes-engine')
+    hermes_cmakelists = File.join(hermes_root, 'CMakeLists.txt')
+    hermes_api_cmakelists = File.join(hermes_root, 'API', 'hermes', 'CMakeLists.txt')
+
+    if File.exist?(hermes_cmakelists)
+      contents = File.read(hermes_cmakelists)
+      updated = contents.gsub(
+        "if (POLICY CMP0026)\n  cmake_policy(SET CMP0026 OLD)\nendif()",
+        "if (POLICY CMP0026)\n  cmake_policy(SET CMP0026 NEW)\nendif()"
+      )
+      File.write(hermes_cmakelists, updated) if updated != contents
+    end
+
+    if File.exist?(hermes_api_cmakelists)
+      contents = File.read(hermes_api_cmakelists)
+      updated = contents.gsub(
+        "  get_target_property(DSYM_PATH libhermes LOCATION)\n  if(HERMES_BUILD_APPLE_FRAMEWORK)\n    get_filename_component(DSYM_PATH ${DSYM_PATH} DIRECTORY)\n  endif()\n  set(DSYM_PATH \"${DSYM_PATH}.dSYM\")",
+        "  if(HERMES_BUILD_APPLE_FRAMEWORK)\n    set(DSYM_PATH \"${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_CFG_INTDIR}/API/hermes/hermes.framework.dSYM\")\n  else()\n    set(DSYM_PATH \"$<TARGET_FILE:libhermes>.dSYM\")\n  endif()"
+      )
+      File.write(hermes_api_cmakelists, updated) if updated != contents
+    end
+  end
+end

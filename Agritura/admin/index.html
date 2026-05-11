@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agritura App Admin</title>
+    <link rel="stylesheet" href="/admin/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Agritura App Control Center</h1>
+        <p>Manage app content, customer snapshots, notifications, and loyalty features.</p>
+      </div>
+      <button id="refreshBtn">Refresh</button>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <h2>Home Content Manager</h2>
+        <p class="hint">
+          Manage banners, offers, and widgets with form inputs. Preview updates instantly.
+        </p>
+
+        <div class="segmented">
+          <button class="segment active" data-home-tab="banners">Banners</button>
+          <button class="segment" data-home-tab="offers">Offers</button>
+          <button class="segment" data-home-tab="widgets">Widgets</button>
+        </div>
+
+        <div id="homeEditor"></div>
+        <button id="addHomeItemBtn" class="secondary">Add Item</button>
+        <button id="saveHomeContentBtn">Save Home Content</button>
+      </section>
+
+      <section class="card">
+        <h2>Home Preview</h2>
+        <p class="hint">Live preview for app Home components.</p>
+        <div id="homePreview" class="preview-wrap"></div>
+      </section>
+
+      <section class="card">
+        <h2>Push Notification Campaigns</h2>
+        <div class="form-grid">
+          <input id="campaignTitle" placeholder="Campaign title" />
+          <select id="campaignType">
+            <option value="offer">Offer</option>
+            <option value="discount">Discount</option>
+            <option value="event">Event</option>
+            <option value="wishlist_offer">Wishlist Item Offer</option>
+          </select>
+        </div>
+        <textarea id="campaignBody" rows="3" placeholder="Campaign body"></textarea>
+        <button id="createCampaignBtn">Create Campaign</button>
+        <ul id="campaignList" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Loyalty + Referral Program</h2>
+        <div class="form-grid">
+          <label>
+            Enabled
+            <select id="loyaltyEnabled">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </label>
+          <label>
+            Points per currency unit
+            <input id="pointsPerCurrency" type="number" min="0" step="1" />
+          </label>
+          <label>
+            Referral bonus points
+            <input id="referralBonus" type="number" min="0" step="1" />
+          </label>
+          <label>
+            Min points to redeem
+            <input id="minRedeemPoints" type="number" min="0" step="1" />
+          </label>
+          <label>
+            Redemption rate (points)
+            <input id="redeemRate" type="number" min="1" step="1" />
+          </label>
+        </div>
+        <button id="saveLoyaltyBtn">Save Loyalty Config</button>
+      </section>
+
+      <section class="card wide">
+        <h2>Customer Snapshots</h2>
+        <p class="hint">Wishlist/Cart snapshots and loyalty points synced from app users.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Wishlist Items</th>
+              <th>Cart Lines</th>
+              <th>Cart Subtotal</th>
+              <th>Loyalty Points</th>
+            </tr>
+          </thead>
+          <tbody id="customerRows"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/admin/app.js"></script>
+  </body>
+</html>

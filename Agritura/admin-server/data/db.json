@@ -1,0 +1,160 @@
+{
+  "homeContent": {
+    "banners": [
+      {
+        "id": "a5c8d3ac-41c4-4512-8cae-62e24766bb30",
+        "title": "Farm Fresh Week",
+        "subtitle": "Up to 30% off on selected products",
+        "imageUrl": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80",
+        "ctaText": "Shop Now",
+        "ctaType": "collection",
+        "ctaValue": "all",
+        "shape": "wide",
+        "active": true,
+        "priority": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "57e67f16-7ded-4730-8be4-74ab61df0c21",
+        "title": "WELCOME20",
+        "subtitle": "20% off for first order",
+        "badge": "New User",
+        "active": true,
+        "priority": 1
+      }
+    ],
+    "widgets": [
+      {
+        "id": "c1ea52ff-33ef-4205-a1e0-a2b115fdd44f",
+        "title": "Free Delivery",
+        "subtitle": "For orders above $35",
+        "icon": "truck",
+        "shape": "pill",
+        "active": true,
+        "priority": 1
+      },
+      {
+        "id": "f34a601b-7b5f-412e-a00b-99295836f809",
+        "title": "Express Checkout",
+        "subtitle": "Fast 1-tap purchase",
+        "icon": "flash",
+        "shape": "square",
+        "active": true,
+        "priority": 2
+      }
+    ]
+  },
+  "pushCampaigns": [
+    {
+      "id": "7721ef28-31bd-406f-9309-f2613b2db142",
+      "title": "Daily Offer",
+      "body": "Fresh discounts are live today.",
+      "type": "offer",
+      "active": true,
+      "createdAt": "2026-04-30T10:38:29.409Z"
+    }
+  ],
+  "loyaltyProgram": {
+    "enabled": true,
+    "pointsPerCurrency": 5,
+    "redeemRate": 100,
+    "minRedeemPoints": 100,
+    "referralBonus": 150
+  },
+  "customerSnapshots": {
+    "wishlist": {
+      "guest_1776836283747_sxbcbmxa": {
+        "items": [
+          {
+            "id": "qtrack-q4-gps-tracker-with-lte-rechargeable-battery-real-time-location-tracking",
+            "handle": "qtrack-q4-gps-tracker-with-lte-rechargeable-battery-real-time-location-tracking",
+            "title": "QTrack Q4 GPS Tracker with LTE & Rechargeable Battery – Real-Time Location Tracking",
+            "price": "189.0",
+            "currency": "EUR"
+          },
+          {
+            "id": "trucioli-di-conifere-per-lettiere-20kg",
+            "handle": "trucioli-di-conifere-per-lettiere-20kg",
+            "title": "Conifer Shavings for Litter 20kg",
+            "price": "13.9",
+            "currency": "EUR"
+          },
+          {
+            "id": "calgonit-da-premium-alkaline-concentrated-cleaner-for-milking-equipment",
+            "handle": "calgonit-da-premium-alkaline-concentrated-cleaner-for-milking-equipment",
+            "title": "Calgonit Da Premium Alkaline Concentrated Cleaner For Milking Equipment",
+            "price": "24.9",
+            "currency": "EUR"
+          },
+          {
+            "id": "pasta-shampoo-orvus-per-cavalli",
+            "handle": "pasta-shampoo-orvus-per-cavalli",
+            "title": "Orvus shampoo paste for horses",
+            "price": "69.0",
+            "currency": "EUR"
+          },
+          {
+            "id": "gid://shopify/Product/14890750673269",
+            "handle": "showa-temres-282-02-gloves-cold-and-ice",
+            "title": "Showa Temres 282-02 Gloves - Cold and Ice",
+            "price": "29.9",
+            "currency": "EUR"
+          },
+          {
+            "id": "gid://shopify/Product/14973385539957",
+            "handle": "desiree-seed-potato-high-quality-seed-potatoes-for-optimal-growth",
+            "title": "Desiree Seed Potato - High-Quality Seed Potatoes for Optimal Growth",
+            "price": "18.72",
+            "currency": "EUR"
+          },
+          {
+            "id": "gid://shopify/Product/8954255638809",
+            "handle": "silage-cover-sheet-hail-protection",
+            "title": "Silage Cover Sheet - Hail Protection",
+            "price": "67.1",
+            "currency": "EUR"
+          },
+          {
+            "id": "gid://shopify/Product/9040303063321",
+            "handle": "showa-temres-282-isolati-guanti-termici-avanzati-per-protezione-comfort",
+            "title": "Showa temres 282 Insulated Advanced Thermal Gloves for Comfort Protection",
+            "price": "19.9",
+            "currency": "EUR"
+          }
+        ],
+        "updatedAt": "2026-04-30T10:38:40.289Z"
+      },
+      "gid://shopify/Customer/25049395659125": {
+        "items": [],
+        "updatedAt": "2026-05-01T08:32:24.854Z"
+      },
+      "guest_1777549917460_rv24uyph": {
+        "items": [],
+        "updatedAt": "2026-05-01T08:32:23.679Z"
+      }
+    },
+    "cart": {
+      "gid://shopify/Customer/25049395659125": {
+        "lines": [
+          {
+            "id": "gid://shopify/CartLine/a663135f-076c-47e2-9a8f-e72f3d48f13f?cart=hWNBlMDcIAoZ5IIsT9UMcrfK",
+            "quantity": 1,
+            "productTitle": "Anti-Mating Apron for Sheep Protection and Control of Reproduction\n",
+            "variantTitle": "Short 40|33 x 60 cm",
+            "price": "22.9"
+          }
+        ],
+        "subtotal": 22.9,
+        "currency": "EUR",
+        "updatedAt": "2026-05-04T06:20:27.675Z"
+      }
+    }
+  },
+  "loyaltyLedger": {
+    "customers": {}
+  },
+  "meta": {
+    "updatedAt": "2026-05-04T06:20:27.676Z"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "homeContent": {
+    "banners": [
+      {
+        "id": "f2baa831-2d32-4b8c-9eb2-42899aff851c",
+        "title": "Farm Fresh Week",
+        "subtitle": "Up to 30% off on selected products",
+        "imageUrl": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80",
+        "ctaText": "Shop Now",
+        "ctaType": "collection",
+        "ctaValue": "all",
+        "shape": "wide",
+        "active": true,
+        "priority": 1
+      }
+    ],
+    "offers": [
+      {
+        "id": "dc846d2f-d0cf-4247-875e-815519c4358a",
+        "title": "WELCOME20",
+        "subtitle": "20% off for first order",
+        "badge": "New User",
+        "active": true,
+        "priority": 1
+      }
+    ],
+    "widgets": [
+      {
+        "id": "0efc27b2-995a-43ba-b534-de7bf2ad937a",
+        "title": "Free Delivery",
+        "subtitle": "For orders above $35",
+        "icon": "truck",
+        "shape": "pill",
+        "active": true,
+        "priority": 1
+      }
+    ]
+  },
+  "pushCampaigns": [],
+  "loyaltyProgram": {
+    "enabled": true,
+    "pointsPerCurrency": 5,
+    "redeemRate": 100,
+    "minRedeemPoints": 100,
+    "referralBonus": 150
+  },
+  "customerSnapshots": {
+    "wishlist": {},
+    "cart": {}
+  },
+  "loyaltyLedger": {
+    "customers": {}
+  },
+  "policies": {
+    "en": {
+      "privacyPolicy": {
+        "title": "Privacy Policy",
+        "body": "<h1>Privacy Policy</h1><p>Your privacy is important to us...</p>"
+      },
+      "termsOfService": {
+        "title": "Terms of Service",
+        "body": "<h1>Terms of Service</h1><p>By using our services...</p>"
+      },
+      "refundPolicy": {
+        "title": "Refund Policy",
+        "body": "<h1>Refund Policy</h1><p>We offer a 30-day return policy...</p>"
+      },
+      "shippingPolicy": {
+        "title": "Shipping Policy",
+        "body": "<h1>Shipping Policy</h1><p>We ship worldwide...</p>"
+      }
+    },
+    "de": {
+      "privacyPolicy": {
+        "title": "Datenschutzerklärung",
+        "body": "<h1>Datenschutzerklärung</h1><p>Ihre Privatsphäre ist uns wichtig...</p>"
+      },
+      "termsOfService": {
+        "title": "Nutzungsbedingungen",
+        "body": "<h1>Nutzungsbedingungen</h1><p>Durch die Nutzung unserer Dienste...</p>"
+      },
+      "refundPolicy": {
+        "title": "Rückerstattungsrichtlinie",
+        "body": "<h1>Rückerstattungsrichtlinie</h1><p>Wir bieten eine 30-tägige Rückgabefrist an...</p>"
+      },
+      "shippingPolicy": {
+        "title": "Versandbedingungen",
+        "body": "<h1>Versandbedingungen</h1><p>Wir versenden weltweit...</p>"
+      }
+    },
+    "it": {
+      "privacyPolicy": {
+        "title": "Informativa sulla Privacy",
+        "body": "<h1>Informativa sulla Privacy</h1><p>La tua privacy è importante per noi...</p>"
+      },
+      "termsOfService": {
+        "title": "Termini di Servizio",
+        "body": "<h1>Termini di Servizio</h1><p>Utilizzando i nostri servizi...</p>"
+      },
+      "refundPolicy": {
+        "title": "Informativa sui Rimborsi",
+        "body": "<h1>Informativa sui Rimborsi</h1><p>Offriamo una politica di reso di 30 giorni...</p>"
+      },
+      "shippingPolicy": {
+        "title": "Informativa sulla Spedizione",
+        "body": "<h1>Informativa sulla Spedizione</h1><p>Spediamo in tutto il mondo...</p>"
+      }
+    }
+  },
+  "meta": {
+    "updatedAt": "2026-04-30T08:14:59.340Z"
+  }
+}
