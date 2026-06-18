@@ -1,5 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, {createContext, useCallback, useContext, useEffect, useMemo, useState} from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   addCartLine,
   createCart,
@@ -10,7 +17,7 @@ import {
   updateCartDeliveryAddress,
   updateCartNote,
   updateCartBuyerIdentity,
-  updateCartLine
+  updateCartLine,
 } from '../api/shopifyClient';
 import type {Cart} from '../types/shopify';
 
@@ -39,7 +46,9 @@ type CartContextValue = {
   refreshCart: () => Promise<void>;
   applyCustomerSession: (customerAccessToken: string) => Promise<Cart | void>;
   clearCart: () => Promise<void>;
-  replaceWithLines: (lines: Array<{variantId: string; quantity: number}>) => Promise<void>;
+  replaceWithLines: (
+    lines: Array<{variantId: string; quantity: number}>,
+  ) => Promise<void>;
   clearError: () => void;
 };
 
@@ -96,7 +105,10 @@ export function CartProvider({children}: {children: React.ReactNode}) {
       try {
         setLoading(true);
         setError(null);
-        const next = await updateCartBuyerIdentity(cart.id, customerAccessToken);
+        const next = await updateCartBuyerIdentity(
+          cart.id,
+          customerAccessToken,
+        );
         setCart(next);
         return next;
       } catch (e: any) {
@@ -105,7 +117,7 @@ export function CartProvider({children}: {children: React.ReactNode}) {
         setLoading(false);
       }
     },
-    [cart?.id]
+    [cart?.id],
   );
 
   const clearCart = useCallback(async () => {
@@ -129,23 +141,26 @@ export function CartProvider({children}: {children: React.ReactNode}) {
         setLoading(false);
       }
     },
-    [cart?.id]
+    [cart?.id],
   );
 
-  const replaceWithLines = useCallback(async (lines: Array<{variantId: string; quantity: number}>) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const next = await createCartWithLines(lines);
-      setCart(next);
-      await AsyncStorage.setItem(CART_ID_KEY, next.id);
-    } catch (e: any) {
-      setError(e?.message ?? 'Unable to recreate cart');
-      throw e;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const replaceWithLines = useCallback(
+    async (lines: Array<{variantId: string; quantity: number}>) => {
+      try {
+        setLoading(true);
+        setError(null);
+        const next = await createCartWithLines(lines);
+        setCart(next);
+        await AsyncStorage.setItem(CART_ID_KEY, next.id);
+      } catch (e: any) {
+        setError(e?.message ?? 'Unable to recreate cart');
+        throw e;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
 
   const updateItem = useCallback(
     async (lineId: string, quantity: number) => {
@@ -186,18 +201,31 @@ export function CartProvider({children}: {children: React.ReactNode}) {
       if (!cart?.id) {
         return;
       }
+
+      // Save current cart for potential rollback
+      const previousCart = cart;
+
+      // Optimistically remove the item from local state
+      setCart(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          lines: prev.lines.filter(line => line.id !== lineId),
+        };
+      });
+
       try {
-        setLoading(true);
         setError(null);
+        // We do NOT set global loading to true here to keep the UI interactive
         const next = await removeCartLine(cart.id, lineId);
         setCart(next);
       } catch (e: any) {
+        // Roll back on error
+        setCart(previousCart);
         setError(e?.message ?? 'Unable to remove item');
-      } finally {
-        setLoading(false);
       }
     },
-    [cart?.id]
+    [cart, cart?.id],
   );
 
   const setNote = useCallback(
@@ -217,7 +245,7 @@ export function CartProvider({children}: {children: React.ReactNode}) {
         setLoading(false);
       }
     },
-    [cart?.id]
+    [cart?.id],
   );
 
   const applyDiscountCode = useCallback(
@@ -237,7 +265,7 @@ export function CartProvider({children}: {children: React.ReactNode}) {
         setLoading(false);
       }
     },
-    [cart?.id]
+    [cart?.id],
   );
 
   const updateDeliveryAddress = useCallback(
@@ -267,7 +295,7 @@ export function CartProvider({children}: {children: React.ReactNode}) {
         setLoading(false);
       }
     },
-    [cart?.id]
+    [cart?.id],
   );
 
   const value = useMemo<CartContextValue>(
@@ -285,7 +313,7 @@ export function CartProvider({children}: {children: React.ReactNode}) {
       removeItem,
       setNote,
       applyDiscountCode,
-      updateDeliveryAddress
+      updateDeliveryAddress,
     }),
     [
       addItem,
@@ -301,8 +329,8 @@ export function CartProvider({children}: {children: React.ReactNode}) {
       setNote,
       applyDiscountCode,
       updateDeliveryAddress,
-      updateItem
-    ]
+      updateItem,
+    ],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

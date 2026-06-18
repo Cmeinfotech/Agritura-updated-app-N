@@ -18,6 +18,7 @@ import {
   View,
 } from 'react-native';
 
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
   recordCheckoutLoyalty,
   syncCustomerCart,
@@ -80,6 +81,7 @@ type OverlayRoute =
   | {name: 'searchResults'; query: string; tab: 'products' | 'collections'}
   | {name: 'customerService'}
   | {name: 'policy'; type: 'privacy' | 'terms' | 'refund' | 'shipping'}
+  | {name: 'cart'}
   | CategoryProductsOverlay
   | null;
 
@@ -183,6 +185,8 @@ function AppShell() {
   );
   const wasOfflineRef = useRef(false);
   const previousTabRef = useRef<TabKey>('home');
+  const currentTabRef = useRef<TabKey>('home');
+  const isBackNavigationRef = useRef(false);
   const previousOverlayRef = useRef<OverlayRoute>(null);
 
   useEffect(() => {
@@ -353,7 +357,15 @@ function AppShell() {
       return;
     }
 
-    previousTabRef.current = activeTab;
+    if (currentTabRef.current !== activeTab) {
+      if (isBackNavigationRef.current) {
+        previousTabRef.current = 'home';
+        isBackNavigationRef.current = false;
+      } else {
+        previousTabRef.current = currentTabRef.current;
+      }
+      currentTabRef.current = activeTab;
+    }
   }, [activeTab, overlay]);
 
   const handleOverlayBack = useCallback(() => {
@@ -373,8 +385,8 @@ function AppShell() {
     if (activeTab !== 'home') {
       const nextTab =
         previousTabRef.current !== activeTab ? previousTabRef.current : 'home';
+      isBackNavigationRef.current = true;
       setActiveTab(nextTab);
-      previousTabRef.current = 'home';
       return true;
     }
 
@@ -471,8 +483,7 @@ function AppShell() {
             }}
             onBack={handleOverlayBack}
             onOpenCart={() => {
-              resetOverlay();
-              setActiveTab('cart');
+              pushOverlay({name: 'cart'});
             }}
             onOpenProduct={handle =>
               pushOverlay({
@@ -577,8 +588,7 @@ function AppShell() {
             tab={overlay.tab}
             onBack={handleOverlayBack}
             onOpenCart={() => {
-              resetOverlay();
-              setActiveTab('cart');
+              pushOverlay({name: 'cart'});
             }}
             onOpenProduct={handle => pushOverlay({name: 'product', handle})}
           />
@@ -591,8 +601,7 @@ function AppShell() {
             path={overlay.path}
             onBack={handleOverlayBack}
             onOpenCart={() => {
-              resetOverlay();
-              setActiveTab('cart');
+              pushOverlay({name: 'cart'});
             }}
             onOpenProduct={(handle, sourceState) =>
               pushOverlay({
@@ -612,6 +621,15 @@ function AppShell() {
         return <CustomerServiceScreen onBack={handleOverlayBack} />;
       case 'policy':
         return <PolicyScreen type={overlay.type} onBack={handleOverlayBack} />;
+      case 'cart':
+        return (
+          <CartScreen
+            onCheckout={checkoutUrl =>
+              pushOverlay({name: 'checkout', checkoutUrl})
+            }
+            onOpenProduct={handle => pushOverlay({name: 'product', handle})}
+          />
+        );
       default:
         return null;
     }
@@ -742,6 +760,13 @@ function AppShell() {
         <View style={styles.networkModalBackdrop}>
           <View style={styles.networkModalCard}>
             <View style={styles.networkModalContent}>
+              <View style={styles.networkModalIconWrap}>
+                <MaterialCommunityIcons
+                  name="wifi-off"
+                  size={70}
+                  color="#1D7A43"
+                />
+              </View>
               <Text style={styles.networkModalTitle}>
                 {t('networkIssueTitle')}
               </Text>
@@ -956,6 +981,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     justifyContent: 'center',
     borderRadius: 10,
+  },
+  networkModalIconWrap: {
+    width: 130,
+    height: 130,
+    borderRadius: 30,
+    backgroundColor: '#E4F1E9',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginBottom: 24,
   },
   networkModalTitle: {fontSize: 18, fontWeight: '800', color: '#173728'},
   networkModalText: {

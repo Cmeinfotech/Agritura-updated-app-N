@@ -1388,7 +1388,7 @@ export async function updateCartDeliveryAddress(
 
 export async function updateCartNote(cartId: string, note: string): Promise<Cart> {
   const mutation = `
-    mutation CartNoteUpdate($cartId: ID!, $note: String, $country: CountryCode, $language: LanguageCode)
+    mutation CartNoteUpdate($cartId: ID!, $note: String!, $country: CountryCode, $language: LanguageCode)
     @inContext(country: $country, language: $language) {
       cartNoteUpdate(cartId: $cartId, note: $note) {
         cart {
@@ -1440,7 +1440,7 @@ export async function updateCartNote(cartId: string, note: string): Promise<Cart
 
   const data = await storefrontRequest<any>(mutation, {
     cartId,
-    note: note.trim() ? note.trim() : null,
+    note: note.trim(),
     ...contextVars()
   });
 

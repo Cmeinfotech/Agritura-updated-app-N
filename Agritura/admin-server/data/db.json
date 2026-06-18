@@ -126,28 +126,76 @@
         "updatedAt": "2026-04-30T10:38:40.289Z"
       },
       "gid://shopify/Customer/25049395659125": {
-        "items": [],
-        "updatedAt": "2026-05-01T08:32:24.854Z"
+        "items": [
+          {
+            "id": "gid://shopify/Product/9025133379865",
+            "handle": "beikircher-feed-risosprint-18kg",
+            "title": "Beikircher Feed – Risosprint (18kg)",
+            "price": "26.9",
+            "currency": "EUR"
+          },
+          {
+            "id": "showa-temres-282-02-gloves-cold-and-ice",
+            "handle": "showa-temres-282-02-gloves-cold-and-ice",
+            "title": "Showa Temres 282-02 Gloves - Cold and Ice",
+            "price": "29.9",
+            "currency": "EUR"
+          },
+          {
+            "id": "gid://shopify/Product/15274077159797",
+            "handle": "dog-food-italian-way-monoprotein-lamb-and-beef-400g",
+            "title": "Dog food Italian Way monoprotein lamb and beef 400g",
+            "price": "2.9",
+            "currency": "EUR"
+          }
+        ],
+        "updatedAt": "2026-06-04T07:51:29.229Z"
       },
       "guest_1777549917460_rv24uyph": {
         "items": [],
         "updatedAt": "2026-05-01T08:32:23.679Z"
+      },
+      "guest_1780464098235_79xwgkf2": {
+        "items": [
+          {
+            "id": "gid://shopify/Product/9025133379865",
+            "handle": "beikircher-feed-risosprint-18kg",
+            "title": "Beikircher Feed – Risosprint (18kg)",
+            "price": "26.9",
+            "currency": "EUR"
+          },
+          {
+            "id": "showa-temres-282-02-gloves-cold-and-ice",
+            "handle": "showa-temres-282-02-gloves-cold-and-ice",
+            "title": "Showa Temres 282-02 Gloves - Cold and Ice",
+            "price": "29.9",
+            "currency": "EUR"
+          },
+          {
+            "id": "gid://shopify/Product/15274077159797",
+            "handle": "dog-food-italian-way-monoprotein-lamb-and-beef-400g",
+            "title": "Dog food Italian Way monoprotein lamb and beef 400g",
+            "price": "2.9",
+            "currency": "EUR"
+          }
+        ],
+        "updatedAt": "2026-06-04T07:51:27.506Z"
       }
     },
     "cart": {
       "gid://shopify/Customer/25049395659125": {
         "lines": [
           {
-            "id": "gid://shopify/CartLine/a663135f-076c-47e2-9a8f-e72f3d48f13f?cart=hWNBlMDcIAoZ5IIsT9UMcrfK",
+            "id": "gid://shopify/CartLine/20a26e8c-dc5e-4a53-ad8d-27d3798adfb2?cart=hWNCu7e0LE8wFNID8a78wsp4",
             "quantity": 1,
-            "productTitle": "Anti-Mating Apron for Sheep Protection and Control of Reproduction\n",
-            "variantTitle": "Short 40|33 x 60 cm",
-            "price": "22.9"
+            "productTitle": "Showa Temres 282-02 Gloves - Cold and Ice",
+            "variantTitle": "8/M",
+            "price": "29.9"
           }
         ],
-        "subtotal": 22.9,
+        "subtotal": 29.9,
         "currency": "EUR",
-        "updatedAt": "2026-05-04T06:20:27.675Z"
+        "updatedAt": "2026-06-04T07:52:34.385Z"
       }
     }
   },
@@ -155,6 +203,6 @@
     "customers": {}
   },
   "meta": {
-    "updatedAt": "2026-05-04T06:20:27.676Z"
+    "updatedAt": "2026-06-04T07:52:34.386Z"
   }
 }

@@ -259,10 +259,10 @@ export function CartScreen({onCheckout, onOpenProduct}: Props) {
       title: t('removeCartItemTitle'),
       message: t('removeCartItemMessage'),
       onConfirm: async () => {
-        await removeItem(line.id);
         if (Platform.OS === 'android') {
           ToastAndroid.show(t('productRemovedFromCart'), ToastAndroid.SHORT);
         }
+        await removeItem(line.id);
       },
     });
   };
@@ -272,10 +272,13 @@ export function CartScreen({onCheckout, onOpenProduct}: Props) {
       title: t('moveCartItemTitle'),
       message: t('moveCartItemMessage'),
       onConfirm: async () => {
+        const promises: Promise<void>[] = [removeItem(line.id)];
         if (!isWished(line.merchandise.product.handle)) {
-          await addWishlistItem(buildWishlistProduct(line));
+          promises.push(addWishlistItem(buildWishlistProduct(line)));
         }
-        await removeItem(line.id);
+
+        await Promise.all(promises);
+
         if (Platform.OS === 'android') {
           ToastAndroid.show(t('movedToWishlistFromCart'), ToastAndroid.SHORT);
         }
@@ -374,7 +377,9 @@ export function CartScreen({onCheckout, onOpenProduct}: Props) {
                       onPress={() => onUpdateQty(item.id, item.quantity, -1)}>
                       <Text style={styles.qtyBtnText}>-</Text>
                     </TouchableOpacity>
-                    <Text style={styles.qty}>{localQtys[item.id] ?? item.quantity}</Text>
+                    <Text style={styles.qty}>
+                      {localQtys[item.id] ?? item.quantity}
+                    </Text>
                     <TouchableOpacity
                       style={styles.qtyBtn}
                       onPress={() => onUpdateQty(item.id, item.quantity, 1)}>

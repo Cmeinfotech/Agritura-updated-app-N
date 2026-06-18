@@ -225,6 +225,7 @@ export function HomeScreen({
       try {
         if (refresh) {
           setRefreshing(true);
+          setTimeout(() => setRefreshing(false), 500);
         } else {
           setLoading(true);
         }
@@ -248,7 +249,9 @@ export function HomeScreen({
         setError(e?.message ?? t('unableLoadStoreData'));
       } finally {
         setLoading(false);
-        setRefreshing(false);
+        if (!refresh) {
+          setRefreshing(false);
+        }
       }
     },
     [t],

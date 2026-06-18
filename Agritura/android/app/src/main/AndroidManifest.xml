@@ -23,12 +23,14 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
 
-        <intent-filter android:label="Agritura">
+        <intent-filter android:label="Agritura" android:autoVerify="true">
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.DEFAULT" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="agritura" />
             <data android:scheme="https" android:host="agritura.shop" android:pathPrefix="/products" />
+            <data android:scheme="https" android:host="www.agritura.shop" android:pathPrefix="/products" />
+            <data android:scheme="https" android:host="4e1cfd-2.myshopify.com" android:pathPrefix="/products" />
         </intent-filter>
       </activity>
     </application>

@@ -42,7 +42,12 @@ function getVariantLabel(variant: ProductVariant) {
   return optionLabel;
 }
 
-export function ProductQuickAddButton({product, size = 24, iconSize = 14, style}: Props) {
+export function ProductQuickAddButton({
+  product,
+  size = 24,
+  iconSize = 14,
+  style,
+}: Props) {
   const {colors} = useTheme();
   const {t} = useI18n();
   const {addItem} = useCart();
@@ -53,21 +58,27 @@ export function ProductQuickAddButton({product, size = 24, iconSize = 14, style}
   const hasVariantChoices = isSelectableVariantProduct(variants);
   const firstAvailableVariant = useMemo(
     () => variants.find(variant => variant.availableForSale) ?? variants[0],
-    [variants]
+    [variants],
   );
-  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(firstAvailableVariant?.id ?? null);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    firstAvailableVariant?.id ?? null,
+  );
 
   useEffect(() => {
     setSelectedVariantId(firstAvailableVariant?.id ?? null);
   }, [firstAvailableVariant?.id, product.id]);
 
   const selectedVariant = useMemo(
-    () => variants.find(variant => variant.id === selectedVariantId) ?? firstAvailableVariant,
-    [firstAvailableVariant, selectedVariantId, variants]
+    () =>
+      variants.find(variant => variant.id === selectedVariantId) ??
+      firstAvailableVariant,
+    [firstAvailableVariant, selectedVariantId, variants],
   );
   const canOpenOrAdd = Boolean(firstAvailableVariant?.id) && !adding;
-  const isDirectAddDisabled = !firstAvailableVariant?.availableForSale || !canOpenOrAdd;
-  const isModalAddDisabled = !selectedVariant?.availableForSale || !selectedVariant?.id || adding;
+  const isDirectAddDisabled =
+    !firstAvailableVariant?.availableForSale || !canOpenOrAdd;
+  const isModalAddDisabled =
+    !selectedVariant?.availableForSale || !selectedVariant?.id || adding;
 
   const showAddedFeedback = () => {
     if (Platform.OS === 'android') {
@@ -83,7 +94,7 @@ export function ProductQuickAddButton({product, size = 24, iconSize = 14, style}
     }
     try {
       setAdding(true);
-      await addItem(variant.id, 1);
+      addItem(variant.id, 1);
       showAddedFeedback();
       setSheetVisible(false);
     } finally {
@@ -125,22 +136,43 @@ export function ProductQuickAddButton({product, size = 24, iconSize = 14, style}
       </TouchableOpacity>
 
       {hasVariantChoices ? (
-        <Modal transparent visible={sheetVisible} animationType="fade" onRequestClose={() => setSheetVisible(false)}>
-          <Pressable style={styles.backdrop} onPress={() => setSheetVisible(false)}>
-            <Pressable style={[styles.sheetCard, {backgroundColor: colors.surface}]} onPress={() => {}}>
+        <Modal
+          transparent
+          visible={sheetVisible}
+          animationType="fade"
+          onRequestClose={() => setSheetVisible(false)}>
+          <Pressable
+            style={styles.backdrop}
+            onPress={() => setSheetVisible(false)}>
+            <Pressable
+              style={[styles.sheetCard, {backgroundColor: colors.surface}]}
+              onPress={() => {}}>
               <View style={styles.sheetHeader}>
                 <View style={styles.sheetTitleWrap}>
-                  <Text style={[styles.sheetTitle, {color: colors.text}]} numberOfLines={2}>
+                  <Text
+                    style={[styles.sheetTitle, {color: colors.text}]}
+                    numberOfLines={2}>
                     {product.title}
                   </Text>
-                  <Text style={[styles.sheetSubtitle, {color: colors.textMuted}]}>{t('variants')}</Text>
+                  <Text
+                    style={[styles.sheetSubtitle, {color: colors.textMuted}]}>
+                    {t('variants')}
+                  </Text>
                 </View>
-                <TouchableOpacity style={[styles.closeBtn, {borderColor: colors.border}]} onPress={() => setSheetVisible(false)}>
-                  <MaterialCommunityIcons name="close" size={16} color={colors.textMuted} />
+                <TouchableOpacity
+                  style={[styles.closeBtn, {borderColor: colors.border}]}
+                  onPress={() => setSheetVisible(false)}>
+                  <MaterialCommunityIcons
+                    name="close"
+                    size={16}
+                    color={colors.textMuted}
+                  />
                 </TouchableOpacity>
               </View>
 
-              <ScrollView style={styles.variantList} contentContainerStyle={styles.variantGrid}>
+              <ScrollView
+                style={styles.variantList}
+                contentContainerStyle={styles.variantGrid}>
                 {variants.map(variant => {
                   const active = selectedVariant?.id === variant.id;
                   return (
@@ -148,17 +180,43 @@ export function ProductQuickAddButton({product, size = 24, iconSize = 14, style}
                       key={variant.id}
                       style={[
                         styles.variantChip,
-                        {borderColor: colors.border, backgroundColor: colors.surface},
-                        active ? {borderColor: colors.primary, backgroundColor: colors.surfaceSoft} : undefined,
-                        !variant.availableForSale ? styles.variantChipDisabled : undefined,
+                        {
+                          borderColor: colors.border,
+                          backgroundColor: colors.surface,
+                        },
+                        active
+                          ? {
+                              borderColor: colors.primary,
+                              backgroundColor: colors.surfaceSoft,
+                            }
+                          : undefined,
+                        !variant.availableForSale
+                          ? styles.variantChipDisabled
+                          : undefined,
                       ]}
                       onPress={() => setSelectedVariantId(variant.id)}>
-                      <Text style={[styles.variantText, {color: active ? colors.primary : colors.text}]} numberOfLines={2}>
+                      <Text
+                        style={[
+                          styles.variantText,
+                          {color: active ? colors.primary : colors.text},
+                        ]}
+                        numberOfLines={2}>
                         {getVariantLabel(variant) || t('defaultVariant')}
                       </Text>
-                      <Text style={[styles.variantMeta, {color: variant.availableForSale ? colors.textMuted : colors.danger}]}>
+                      <Text
+                        style={[
+                          styles.variantMeta,
+                          {
+                            color: variant.availableForSale
+                              ? colors.textMuted
+                              : colors.danger,
+                          },
+                        ]}>
                         {variant.availableForSale
-                          ? formatMoney(variant.price.amount, variant.price.currencyCode)
+                          ? formatMoney(
+                              variant.price.amount,
+                              variant.price.currencyCode,
+                            )
                           : t('outOfStock')}
                       </Text>
                     </TouchableOpacity>
@@ -169,12 +227,16 @@ export function ProductQuickAddButton({product, size = 24, iconSize = 14, style}
               <TouchableOpacity
                 style={[
                   styles.sheetAddBtn,
-                  isModalAddDisabled ? styles.sheetAddBtnDisabled : {backgroundColor: colors.primary},
+                  isModalAddDisabled
+                    ? styles.sheetAddBtnDisabled
+                    : {backgroundColor: colors.primary},
                 ]}
                 onPress={() => addVariant(selectedVariant)}
                 disabled={isModalAddDisabled}>
                 <Text style={styles.sheetAddText}>
-                  {selectedVariant?.availableForSale ? t('addToCart') : t('outOfStock')}
+                  {selectedVariant?.availableForSale
+                    ? t('addToCart')
+                    : t('outOfStock')}
                 </Text>
               </TouchableOpacity>
             </Pressable>

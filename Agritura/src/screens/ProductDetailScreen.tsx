@@ -1,12 +1,10 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
-  Animated,
   Dimensions,
   Image,
   Modal,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  PanResponder,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -21,6 +19,7 @@ import {
   Share,
 } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import ImageViewer from 'react-native-image-zoom-viewer';
 import {fetchProductByHandle, fetchProducts} from '../api/shopifyClient';
 import {ProductGridCard} from '../components/ProductGridCard';
 import {PageHeader} from '../components/PageHeader';
@@ -31,128 +30,6 @@ import {useTheme} from '../context/ThemeContext';
 import {useWishlist} from '../context/WishlistContext';
 import type {ImageNode, Product, ProductVariant} from '../types/shopify';
 import {formatMoney} from '../utils/money';
-
-const MIN_VIEWER_SCALE = 1;
-const MAX_VIEWER_SCALE = 4;
-
-const clampScale = (value: number) =>
-  Math.max(MIN_VIEWER_SCALE, Math.min(MAX_VIEWER_SCALE, value));
-
-const getTouchDistance = (
-  touches: ReadonlyArray<{pageX: number; pageY: number}>,
-) => {
-  if (touches.length < 2) {
-    return 0;
-  }
-  const [first, second] = touches;
-  const deltaX = second.pageX - first.pageX;
-  const deltaY = second.pageY - first.pageY;
-  return Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-};
-
-function ZoomableViewerImage({
-  uri,
-  width,
-  height,
-}: {
-  uri: string;
-  width: number;
-  height: number;
-}) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const baseScaleRef = useRef(1);
-  const currentScaleRef = useRef(1);
-  const pinchDistanceRef = useRef(0);
-
-  const animateToScale = useCallback(
-    (nextScale: number) => {
-      currentScaleRef.current = nextScale;
-      Animated.spring(scale, {
-        toValue: nextScale,
-        useNativeDriver: true,
-        bounciness: 0,
-      }).start();
-    },
-    [scale],
-  );
-
-  useEffect(() => {
-    baseScaleRef.current = 1;
-    currentScaleRef.current = 1;
-    pinchDistanceRef.current = 0;
-    scale.setValue(1);
-  }, [scale, uri]);
-
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: event =>
-          event.nativeEvent.touches.length === 2,
-        onStartShouldSetPanResponderCapture: event =>
-          event.nativeEvent.touches.length === 2,
-        onMoveShouldSetPanResponder: event =>
-          event.nativeEvent.touches.length === 2,
-        onMoveShouldSetPanResponderCapture: event =>
-          event.nativeEvent.touches.length === 2,
-        onPanResponderGrant: event => {
-          const distance = getTouchDistance(event.nativeEvent.touches);
-          if (distance > 0) {
-            pinchDistanceRef.current = distance;
-          }
-        },
-        onPanResponderMove: event => {
-          if (event.nativeEvent.touches.length < 2) {
-            return;
-          }
-          const nextDistance = getTouchDistance(event.nativeEvent.touches);
-          if (!pinchDistanceRef.current || !nextDistance) {
-            pinchDistanceRef.current = nextDistance;
-            return;
-          }
-          const rawScale =
-            baseScaleRef.current * (nextDistance / pinchDistanceRef.current);
-          const nextScale = clampScale(rawScale);
-          currentScaleRef.current = nextScale;
-          scale.setValue(nextScale);
-        },
-        onPanResponderRelease: () => {
-          const settledScale = clampScale(currentScaleRef.current);
-          baseScaleRef.current = settledScale;
-          if (settledScale <= 1.02) {
-            baseScaleRef.current = 1;
-            animateToScale(1);
-          } else {
-            animateToScale(settledScale);
-          }
-          pinchDistanceRef.current = 0;
-        },
-        onPanResponderTerminate: () => {
-          const settledScale = clampScale(currentScaleRef.current);
-          baseScaleRef.current = settledScale <= 1.02 ? 1 : settledScale;
-          animateToScale(baseScaleRef.current);
-          pinchDistanceRef.current = 0;
-        },
-      }),
-    [animateToScale, scale],
-  );
-
-  return (
-    <View
-      style={[styles.viewerZoomWrap, {width, height}]}
-      collapsable={false}
-      {...panResponder.panHandlers}>
-      <Animated.Image
-        source={{uri}}
-        style={[
-          styles.viewerImage,
-          {width: width - 24, height: height - 20},
-          {transform: [{scale}]},
-        ]}
-        resizeMode="contain"
-      />
-    </View>
-  );
-}
 
 type Props = {
   handle: string;
@@ -188,6 +65,7 @@ export function ProductDetailScreen({
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
   const [viewerImageIndex, setViewerImageIndex] = useState(0);
+  const [initialViewerIndex, setInitialViewerIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const {addItem, cart} = useCart();
   const galleryScrollRef = useRef<ScrollView | null>(null);
@@ -209,7 +87,11 @@ export function ProductDetailScreen({
     try {
       const shopifyUrl = `https://4e1cfd-2.myshopify.com/products/${product.handle}`;
       const appLink = `agritura://product/${product.handle}`;
-      const message = `${product.title}\n\nOpen in App: ${appLink}\n\nView on Web: ${shopifyUrl}`;
+      const imageUrl = product.featuredImage?.url;
+
+      const message = imageUrl
+        ? `${product.title}\n\n${shopifyUrl}\n\nOpen in App: ${appLink}`
+        : `${product.title}\n\nView on Web: ${shopifyUrl}\n\nOpen in App: ${appLink}`;
 
       await Share.share({
         title: product.title,
@@ -249,6 +131,7 @@ export function ProductDetailScreen({
         setQuantity(1);
         setActiveImageIndex(0);
         setViewerImageIndex(0);
+        setInitialViewerIndex(0);
         setDescriptionExpanded(false);
         setImageViewerVisible(false);
         setShowGoToCart(false);
@@ -331,10 +214,15 @@ export function ProductDetailScreen({
       return;
     }
     setActiveImageIndex(nextIndex);
-    galleryScrollRef.current?.scrollTo({
-      x: nextIndex * galleryWidth,
-      animated: true,
+
+    const frame = requestAnimationFrame(() => {
+      galleryScrollRef.current?.scrollTo({
+        x: nextIndex * galleryWidth,
+        animated: false,
+      });
     });
+
+    return () => cancelAnimationFrame(frame);
   }, [
     galleryImages,
     galleryWidth,
@@ -385,6 +273,7 @@ export function ProductDetailScreen({
   };
 
   const openImageViewer = (index: number) => {
+    setInitialViewerIndex(index);
     setViewerImageIndex(index);
     setImageViewerVisible(true);
   };
@@ -426,6 +315,32 @@ export function ProductDetailScreen({
       cancelAnimationFrame(frame);
     };
   }, [imageViewerVisible, viewerImageIndex, width]);
+
+  const relatedProductsList = useMemo(() => {
+    if (!relatedProducts.length) return null;
+    return (
+      <View style={styles.sectionCard}>
+        <Text style={styles.sectionTitle}>{t('relatedProducts')}</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.relatedRow}>
+          {relatedProducts.map(item => (
+            <View key={item.id} style={styles.relatedCardWrap}>
+              <ProductGridCard
+                product={item}
+                width={relatedCardWidth}
+                onPress={() => onOpenProduct(item.handle)}
+                showWishlist
+                wished={isWished(item.handle)}
+                onToggleWishlist={() => toggle(item)}
+              />
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+    );
+  }, [relatedProducts, relatedCardWidth, onOpenProduct, isWished, toggle, t]);
 
   if (loading) {
     return (
@@ -571,10 +486,7 @@ export function ProductDetailScreen({
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={onGalleryEnd}
-            onScrollEndDrag={onGalleryEnd}
-            snapToInterval={galleryWidth}
-            decelerationRate="fast">
+            onMomentumScrollEnd={onGalleryEnd}>
             {galleryImages.map((image, index) => (
               <TouchableOpacity
                 key={image.id ?? image.url}
@@ -679,30 +591,31 @@ export function ProductDetailScreen({
             ) : null}
             {hasMultipleVariants ? (
               <View style={styles.variantWrap}>
-                {(product.variants ?? []).map(variant => (
-                  <TouchableOpacity
-                    key={variant.id}
-                    style={[
-                      styles.variantChip,
-                      selectedVariant?.id === variant.id
-                        ? styles.variantChipActive
-                        : undefined,
-                    ]}
-                    onPress={() => {
-                      setSelectedVariantId(variant.id);
-                      setShowGoToCart(false);
-                    }}>
-                    <Text
+                {(product.variants ?? []).map(variant => {
+                  const isActive =
+                    variant.id ===
+                    (selectedVariantId ?? product.variants?.[0]?.id);
+                  return (
+                    <TouchableOpacity
+                      key={variant.id}
                       style={[
-                        styles.variantText,
-                        selectedVariant?.id === variant.id
-                          ? styles.variantTextActive
-                          : undefined,
-                      ]}>
-                      {variant.title}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                        styles.variantChip,
+                        isActive ? styles.variantChipActive : undefined,
+                      ]}
+                      onPress={() => {
+                        setSelectedVariantId(variant.id);
+                        setShowGoToCart(false);
+                      }}>
+                      <Text
+                        style={[
+                          styles.variantText,
+                          isActive ? styles.variantTextActive : undefined,
+                        ]}>
+                        {variant.title}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
             ) : null}
             {selectedVariant ? (
@@ -759,28 +672,7 @@ export function ProductDetailScreen({
             ) : null}
           </View>
         ) : null}
-        {relatedProducts.length ? (
-          <View style={styles.sectionCard}>
-            <Text style={styles.sectionTitle}>{t('relatedProducts')}</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.relatedRow}>
-              {relatedProducts.map(item => (
-                <View key={item.id} style={styles.relatedCardWrap}>
-                  <ProductGridCard
-                    product={item}
-                    width={relatedCardWidth}
-                    onPress={() => onOpenProduct(item.handle)}
-                    showWishlist
-                    wished={isWished(item.handle)}
-                    onToggleWishlist={() => toggle(item)}
-                  />
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-        ) : null}
+        {relatedProductsList}
       </ScrollView>
 
       <View
@@ -803,7 +695,7 @@ export function ProductDetailScreen({
                   styles.qtyBtnText,
                   quantity <= 1 ? styles.qtyBtnTextDisabled : undefined,
                 ]}>
-                -
+               <Text style={[styles.qtyBtnText, {fontSize: 28}]}>-</Text>
               </Text>
             </TouchableOpacity>
             <Text style={styles.qtyValue}>{quantity}</Text>
@@ -848,54 +740,51 @@ export function ProductDetailScreen({
         onRequestClose={closeImageViewer}>
         <View style={styles.viewerContainer}>
           <SafeAreaView style={styles.viewerSafeArea}>
-            <View style={styles.viewerHeader}>
-              <Text style={[styles.viewerCounter, {color: '#1D7A43'}]}>
-                {galleryImages.length
-                  ? `${viewerImageIndex + 1}/${galleryImages.length}`
-                  : ''}
-              </Text>
-              <TouchableOpacity
-                style={styles.viewerCloseBtn}
-                onPress={closeImageViewer}>
-                <MaterialCommunityIcons
-                  name="close"
-                  size={24}
-                  color="#1D7A43"
-                />
-              </TouchableOpacity>
+            <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+              <ImageViewer
+                imageUrls={galleryImages.map(img => ({url: img.url}))}
+                index={initialViewerIndex}
+                onSwipeDown={closeImageViewer}
+                enableSwipeDown={true}
+                backgroundColor="#FFFFFF"
+                renderIndicator={(currentIndex, allSize) => (
+                  <View style={styles.viewerHeaderIndicator}>
+                    <Text style={[styles.viewerCounter, {color: '#1D7A43'}]}>
+                      {currentIndex}/{allSize}
+                    </Text>
+                  </View>
+                )}
+                renderHeader={() => (
+                  <TouchableOpacity
+                    style={styles.viewerCloseBtn}
+                    onPress={closeImageViewer}>
+                    <MaterialCommunityIcons
+                      name="close"
+                      size={24}
+                      color="#1D7A43"
+                    />
+                  </TouchableOpacity>
+                )}
+                onChange={index => setViewerImageIndex(index ?? 0)}
+                renderImage={props => (
+                  <Image
+                    {...props}
+                    style={[props.style, {width: width}]}
+                    resizeMode="contain"
+                  />
+                )}
+              />
             </View>
-
-            <ScrollView
-              ref={viewerScrollRef}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={onViewerEnd}
-              onScrollEndDrag={onViewerEnd}
-              snapToInterval={width}
-              decelerationRate="fast">
-              {galleryImages.map(image => (
-                <ZoomableViewerImage
-                  key={`${image.id ?? image.url}-viewer`}
-                  uri={image.url}
-                  width={width}
-                  height={viewerImageHeight}
-                />
-              ))}
-            </ScrollView>
 
             {galleryImages.length > 1 ? (
               <View style={styles.dotsRow}>
                 {galleryImages.map((img, index) => (
-                  <TouchableOpacity
+                  <View
                     key={`${img.id ?? img.url}-viewer-dot`}
                     style={[
                       styles.dot,
                       index === viewerImageIndex ? styles.dotActive : undefined,
                     ]}
-                    onPress={() => onPressViewerDot(index)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${t('viewImage')} ${index + 1}`}
                   />
                 ))}
               </View>
@@ -1152,7 +1041,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   qtyWrap: {marginRight: 10, flexDirection: 'row', alignItems: 'center'},
-  qtyLabel: {fontSize: 12, fontWeight: '700', color: '#6A8275', marginRight: 8},
+  qtyLabel: {fontSize: 12, fontWeight: '700', color: '#1D7A43', marginRight: 8},
   qtyControl: {
     height: 42,
     borderRadius: 12,
@@ -1196,26 +1085,21 @@ const styles = StyleSheet.create({
   error: {color: '#B03838', textAlign: 'center'},
   viewerContainer: {
     flex: 1,
-    backgroundColor: '#EDF3EF',
+    backgroundColor: '#F8FBF9',
   },
   viewerSafeArea: {
     flex: 1,
-    backgroundColor: '#EDF3EF',
-  },
-  viewerHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingTop: 6,
-    paddingBottom: 8,
+    backgroundColor: '#F8FBF9',
   },
   viewerCounter: {
-    color: '#E8F2EC',
     fontSize: 14,
     fontWeight: '700',
   },
   viewerCloseBtn: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    zIndex: 20,
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -1223,11 +1107,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#E9F5EE',
   },
-  viewerZoomWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  viewerImage: {
-    backgroundColor: 'transparent',
+  viewerHeaderIndicator: {
+    position: 'absolute',
+    top: 24,
+    left: 20,
+    zIndex: 20,
   },
 });
