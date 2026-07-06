@@ -695,7 +695,7 @@ export function ProductDetailScreen({
                   styles.qtyBtnText,
                   quantity <= 1 ? styles.qtyBtnTextDisabled : undefined,
                 ]}>
-               <Text style={[styles.qtyBtnText, {fontSize: 28}]}>-</Text>
+                <Text style={[styles.qtyBtnText, {fontSize: 28}]}>-</Text>
               </Text>
             </TouchableOpacity>
             <Text style={styles.qtyValue}>{quantity}</Text>
@@ -1041,7 +1041,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   qtyWrap: {marginRight: 10, flexDirection: 'row', alignItems: 'center'},
-  qtyLabel: {fontSize: 12, fontWeight: '700', color: '#1D7A43', marginRight: 8},
+  qtyLabel: {fontSize: 15, fontWeight: '700', color: '#1D7A43', marginRight: 8},
   qtyControl: {
     height: 42,
     borderRadius: 12,
